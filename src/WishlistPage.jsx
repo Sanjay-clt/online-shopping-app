@@ -8,11 +8,7 @@ function WishlistPage({ wishlist, setWishlist }) {
   useEffect(() => {
     const fetchWishlist = async () => {
       try {
-        // ✅ Backend already returns full product data
         const data = await getWishlist(token);
-
-        // Expected:
-        // data.items = [{ id, name, price }]
         setWishlist(data.items || []);
       } catch (err) {
         console.error("Fetch wishlist failed:", err);
@@ -26,8 +22,9 @@ function WishlistPage({ wishlist, setWishlist }) {
     try {
       await removeFromWishlist(productId, token);
 
+      // ✅ remove immediately from UI
       setWishlist((prev) =>
-        prev.filter((item) => item.id !== productId)
+        prev.filter((item) => item.productId !== productId)
       );
     } catch (err) {
       console.error("Remove wishlist failed:", err);
@@ -41,13 +38,14 @@ function WishlistPage({ wishlist, setWishlist }) {
       {wishlist.length === 0 && <p>No items in wishlist</p>}
 
       {wishlist.map((item) => (
-        <div className="wishlist-card" key={item.id}>
+        <div className="wishlist-card" key={item.wishlistId}>
           <div>
-            <h4>{item.name}</h4>
+            <h4>{item.productName}</h4>
             <p>₹{item.price}</p>
           </div>
 
-          <button onClick={() => removeItem(item.id)}>
+          {/* ✅ PASS productId */}
+          <button onClick={() => removeItem(item.productId)}>
             Remove
           </button>
         </div>

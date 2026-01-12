@@ -6,38 +6,31 @@ import { getCart, removeFromCart } from "./api/cartApi";
 function CartPage() {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
-
   const [cartItems, setCartItems] = useState([]);
 
-  /* ========== FETCH CART ========== */
   useEffect(() => {
     const fetchCart = async () => {
-      try {
-        const data = await getCart(token);
-        setCartItems(data.items || []);
-      } catch (err) {
-        console.error("Fetch cart failed", err);
-      }
+      const data = await getCart(token);
+      setCartItems(data.items || []);
     };
-
     fetchCart();
   }, [token]);
 
-  /* ========== REMOVE ITEM ========== */
   const removeItem = async (productId) => {
     try {
       await removeFromCart(productId, token);
+
+      // ✅ frontend sync
       setCartItems((prev) =>
-        prev.filter((item) => item.id !== productId)
+        prev.filter((item) => item.productId !== productId)
       );
-      // 🔔 Notification handled by backend
     } catch (err) {
-      console.error("Remove cart failed", err);
+      console.error(err);
     }
   };
 
   const total = cartItems.reduce(
-    (sum, item) => sum + item.price,
+    (sum, item) => sum + item.subtotal,
     0
   );
 
@@ -45,14 +38,14 @@ function CartPage() {
     <div className="cart-container">
       <h2>My Cart</h2>
 
-      {cartItems.length === 0 && <p>Your cart is empty</p>}
-
       {cartItems.map((item) => (
-        <div className="cart-card" key={item.id}>
-          <h4>{item.name}</h4>
+        <div className="cart-card" key={item.productId}>
+          <h4>{item.productName}</h4>
           <p>₹{item.price}</p>
+          <p>Quantity: {item.quantity}</p>
+          <p>Subtotal: ₹{item.subtotal}</p>
 
-          <button onClick={() => removeItem(item.id)}>
+          <button onClick={() => removeItem(item.productId)}>
             Remove
           </button>
         </div>
